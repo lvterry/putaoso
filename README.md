@@ -38,6 +38,7 @@ npm install          # 安装依赖
 npm run dev          # 本地开发服务器 → http://localhost:4321
 npm run build        # 构建到 ./dist
 npm run preview      # 预览构建产物
+npm run check:seo    # 构建并检查所有页面的 SEO、站内链接和分享图
 ```
 
 ## 写一个新品种
@@ -58,3 +59,13 @@ npm run preview      # 预览构建产物
 ## 部署
 
 构建产物在 `./dist`，是纯静态 HTML/CSS。可以直接部署到 Cloudflare Pages、Vercel、Netlify、GitHub Pages、或任何静态主机。
+
+## SEO
+
+生产域名由 `astro.config.mjs` 的 `site` 配置指定。公开 HTML 地址统一使用无 `.html` 后缀、无末尾斜杠的形式（首页为 `/`），canonical、结构化数据和站内链接使用同一形式。Cloudflare Workers 的静态资源路由已配置对应的地址处理方式和真实 404 页面；更换托管平台时也需要保留这套规则。
+
+首页与红、白葡萄分类页的索引直接取自已上线的品种。品种页的标题、摘要、面包屑、Article / WebPage 数据和发布日期同样由内容生成，不需要手工维护。不要为 SEO 编造作者、发布日期或更新时间。
+
+`src/pages/og/[slug].png.ts` 在构建时用 Sharp 将已有 SVG 插图转换为 1200×630 PNG 分享图，无需线上图片服务。通用封面 `public/og-image.png` 是现有 `og-image.svg` 的栅格版本，已嵌入 logo，避免分享平台依赖 SVG 外部资源或中文字体。修改通用封面设计时需要同步导出 PNG。
+
+`npm run check:seo` 验证所有生成页面的 canonical、唯一标题和摘要、JSON-LD、面包屑、站内链接、图片尺寸，以及 sitemap 与可索引页面是否一致。发布后仍需在 Google Search Console 提交 `https://putaoso.com/sitemap-index.xml`，并用 URL Inspection / Rich Results Test 检查线上页面。构建检查不代表搜索引擎已经收录。

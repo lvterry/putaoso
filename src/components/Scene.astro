@@ -50,13 +50,13 @@ const illustrationSrc = slug && illustrationSlugs.has(slug) ? `/illustrations/${
 
 <div class="scene">
   {illustrationSrc ? (
-    <img src={illustrationSrc} alt={caption} loading="eager" decoding="async" />
+    <img src={illustrationSrc} alt={caption} width="1600" height="900" loading="eager" decoding="async" />
   ) : (
     <>
-      {scene === 'study-still-life' && <StudyStillLife />}
-      {scene === 'vineyard-dawn' && <VineyardDawn />}
-      {scene === 'chateau-sundown' && <ChateauSundown />}
-      {scene === 'slate-slope' && <SlateSlope />}
+      {scene === 'study-still-life' && <StudyStillLife caption={caption} />}
+      {scene === 'vineyard-dawn' && <VineyardDawn caption={caption} />}
+      {scene === 'chateau-sundown' && <ChateauSundown caption={caption} />}
+      {scene === 'slate-slope' && <SlateSlope caption={caption} />}
     </>
   )}
 </div>

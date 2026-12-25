@@ -8,6 +8,7 @@
     "start": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "check:seo": "npm run build && node scripts/check-seo.mjs",
     "astro": "astro",
     "ios:data": "node scripts/export-ios-data.mjs",
     "ios:resources": "node scripts/export-ios-data.mjs && node scripts/export-ios-illustrations.mjs",
@@ -29,6 +30,8 @@
   "devDependencies": {
     "miniprogram-api-typings": "^5.2.1",
     "miniprogram-automator": "^0.12.1",
+    "parse5": "7.3.0",
+    "sharp": "0.33.5",
     "typescript": "^5.9.3"
   }
 }

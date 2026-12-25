@@ -1,7 +1,9 @@
 ---
 // 深色木桌 + 酒杯 + 蜡烛，夜晚
+interface Props { caption: string; }
+const { caption } = Astro.props;
 ---
-<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" style="background: linear-gradient(135deg, #2d1612 0%, #4a2820 40%, #6b3a2c 70%, #8b5a3c 100%);">
+<svg role="img" aria-label={caption} viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" style="background: linear-gradient(135deg, #2d1612 0%, #4a2820 40%, #6b3a2c 70%, #8b5a3c 100%);">
   <defs>
     <radialGradient id="ssl-light" cx="30%" cy="20%" r="60%">
       <stop offset="0%" stop-color="#d4a574" stop-opacity="0.4"/>

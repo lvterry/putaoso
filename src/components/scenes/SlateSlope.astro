@@ -1,7 +1,9 @@
 ---
 // 板岩陡坡 + 河流 + 冷晨（摩泽尔河谷）
+interface Props { caption: string; }
+const { caption } = Astro.props;
 ---
-<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+<svg role="img" aria-label={caption} viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="ss-sky" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#d8dbd5" stop-opacity="1"/>

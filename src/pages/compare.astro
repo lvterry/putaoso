@@ -54,8 +54,8 @@ const structuredData = [
 ---
 
 <BaseLayout
-  title="品种对比 · 葡萄搜"
-  description="将不同的葡萄品种放在一起，对比它们的参数与风味差异。"
+  title="葡萄品种对比：风味、酸度、单宁与酒体 · 葡萄搜"
+  description="并排比较酿酒葡萄的风味、酸度、单宁或甜度、酒体、参考价格与餐酒搭配。从赤霞珠和黑皮诺、霞多丽和长相思开始，找到符合自己口味的葡萄酒。"
   containerWidth="wide"
   structuredData={structuredData}
 >
@@ -75,6 +75,13 @@ const structuredData = [
         + 修改品种
       </button>
     </header>
+
+    <p class="compare-intro">选择葡萄品种，并排比较风味、酸度、单宁或甜度、酒体、参考价格与餐酒搭配。评分描述品种的典型风格，具体酒款会随产区和酿造方式变化。</p>
+    <nav class="section-nav" aria-label="浏览品种指南">
+      <a href="/grapes/red">红葡萄品种图鉴</a>
+      <a href="/grapes/white">白葡萄品种图鉴</a>
+    </nav>
+    <noscript><p>互动对比需要启用 JavaScript。你也可以通过上面的品种图鉴阅读各品种的完整指南。</p></noscript>
 
     <!-- 对比表格容器——客户端渲染 -->
     <div id="compare-table-container">

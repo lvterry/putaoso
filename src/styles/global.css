@@ -248,6 +248,10 @@ nav.top {
 }
 
 .hero-cn {
+  display: block;
+  font-style: normal;
+  line-height: 1.7;
+  margin-top: 16px;
   font-family: 'Noto Serif SC', serif;
   font-weight: 300;
   font-size: clamp(36px, 5vw, 56px);
@@ -614,6 +618,7 @@ p {
 }
 
 .card-title {
+  font-weight: 400;
   font-family: 'Cormorant Garamond', serif;
   font-style: italic;
   font-size: 22px;
@@ -1025,12 +1030,38 @@ section:nth-of-type(8) { animation-delay: 0.45s; }
 }
 
 .cover-subtitle {
+  display: block;
+  font-style: normal;
+  line-height: 1.7;
+  margin-top: 12px;
   font-family: 'Noto Serif SC', serif;
   font-weight: 300;
   font-size: clamp(28px, 3.5vw, 40px);
   letter-spacing: 0.12em;
   color: var(--ink);
   margin-bottom: 48px;
+}
+
+.index-intro {
+  color: var(--ink-faded);
+  margin: 12px 0;
+}
+
+.section-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  margin: 24px 0 40px;
+  font-size: 14px;
+}
+
+.section-nav a {
+  color: var(--wine-deep);
+  text-underline-offset: 4px;
+}
+
+section[id] {
+  scroll-margin-top: 24px;
 }
 
 .cover-tagline {

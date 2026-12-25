@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { canonicalUrl as getCanonicalUrl } from '../utils/seo';
 
 interface Props {
   title: string;
@@ -11,6 +12,10 @@ interface Props {
   structuredData?: Record<string, unknown> | Record<string, unknown>[];
   robots?: string;
   grapeType?: string;
+  ogType?: 'website' | 'article';
+  ogImage?: string;
+  ogImageAlt?: string;
+  publishedAt?: Date;
 }
 
 const {
@@ -21,28 +26,34 @@ const {
   wideFooter = false,
   hideHeader = false,
   structuredData = [],
-  robots = 'index, follow',
+  robots = 'index, follow, max-image-preview:large',
   grapeType = undefined,
+  ogType = 'website',
+  ogImage = '/og-image.png',
+  ogImageAlt = '葡萄搜 Putaoso — 一本随手翻的葡萄品种图鉴',
+  publishedAt,
 } = Astro.props;
 
 const containerClass = containerWidth === 'wide' ? 'container wide' : 'container';
 const footerClass = wideFooter ? 'site wide' : 'site';
 const siteOrigin = Astro.site ? Astro.site.origin : 'https://putaoso.com';
-const canonicalPath = Astro.url?.pathname ?? '/';
-const canonicalUrl = `${siteOrigin}${canonicalPath}`;
-const socialImagePath = '/og-image.svg';
-const socialImageUrl = `${siteOrigin}${socialImagePath}`;
+const canonicalUrl = getCanonicalUrl(Astro.url.pathname, siteOrigin);
+const socialImageUrl = new URL(ogImage, siteOrigin).href;
 const baseStructuredData = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
-  name: 'Putaoso',
-  alternateName: '葡萄搜',
-  url: siteOrigin,
+  '@id': `${siteOrigin}/#website`,
+  name: '葡萄搜',
+  alternateName: 'Putaoso',
+  url: `${siteOrigin}/`,
   description: '一本随手翻的葡萄品种图鉴',
   inLanguage: 'zh-CN',
 };
 const pageStructuredData = Array.isArray(structuredData) ? structuredData : [structuredData];
-const structuredDataJson = JSON.stringify([baseStructuredData, ...pageStructuredData]).replace(
+const structuredDataJson = JSON.stringify([
+  ...(canonicalUrl === `${siteOrigin}/` ? [baseStructuredData] : []),
+  ...pageStructuredData,
+]).replace(
   /</g,
   '\\u003c',
 );
@@ -66,12 +77,14 @@ const structuredDataJson = JSON.stringify([baseStructuredData, ...pageStructured
   <link rel="api-catalog" type="application/linkset+json" href="/.well-known/api-catalog" />
   <link rel="author" href="/humans.txt" />
   <link rel="canonical" href={canonicalUrl} />
-  <meta property="og:site_name" content="Putaoso" />
-  <meta property="og:type" content={canonicalPath === '/' ? 'website' : 'article'} />
+  <meta property="og:site_name" content="葡萄搜 Putaoso" />
+  <meta property="og:type" content={ogType} />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonicalUrl} />
   <meta property="og:image" content={socialImageUrl} />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:alt" content={ogImageAlt} />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:locale" content="zh_CN" />
@@ -79,6 +92,8 @@ const structuredDataJson = JSON.stringify([baseStructuredData, ...pageStructured
   <meta name="twitter:title" content={title} />
   <meta name="twitter:description" content={description} />
   <meta name="twitter:image" content={socialImageUrl} />
+  <meta name="twitter:image:alt" content={ogImageAlt} />
+  {ogType === 'article' && publishedAt && <meta property="article:published_time" content={publishedAt.toISOString()} />}
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link

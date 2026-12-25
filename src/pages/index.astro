@@ -19,19 +19,23 @@ const liveForPicker = all
 
 const siteOrigin = Astro.site?.origin ?? 'https://putaoso.com';
 const liveVarieties = varieties.filter((v) => v.data.status === 'live');
+const title = '葡萄搜 Putaoso · 酿酒葡萄品种图鉴与葡萄酒入门指南';
+const description = `认识 ${liveVarieties.length} 种酿酒葡萄，从赤霞珠、黑皮诺到霞多丽、雷司令。查看风味、口感、代表产区、参考价格与餐酒搭配，使用品种对比找到适合自己的葡萄酒。`;
 const structuredData = [
   {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
-    name: '葡萄搜・随手翻的葡萄品种图鉴',
+    '@id': `${siteOrigin}/#webpage`,
+    name: title,
     alternateName: 'Putaoso',
-    description: '一本随手翻的葡萄品种图鉴。慢慢读，找到属于你的那一颗。',
+    description,
     url: `${siteOrigin}/`,
     inLanguage: 'zh-CN',
     isPartOf: {
       '@type': 'WebSite',
+      '@id': `${siteOrigin}/#website`,
       name: 'Putaoso',
-      url: siteOrigin,
+      url: `${siteOrigin}/`,
     },
     mainEntity: {
       '@type': 'ItemList',
@@ -49,8 +53,8 @@ const structuredData = [
 ---
 
 <BaseLayout
-  title="葡萄搜・随手翻的葡萄品种图鉴"
-  description="一本随手翻的葡萄品种图鉴。慢慢读，找到属于你的那一颗。"
+  title={title}
+  description={description}
   containerWidth="wide"
   wideFooter={true}
   hideHeader={true}
@@ -62,8 +66,7 @@ const structuredData = [
       <HeroMap />
     </div>
     <div class="cover-text">
-      <h1 lang="en">Putaoso</h1>
-      <div class="cover-subtitle">葡萄搜</div>
+      <h1><span lang="en">Putaoso</span><span class="cover-subtitle">葡萄搜</span></h1>
       <div class="cover-tagline">
         一本随手翻的葡萄品种图鉴。<br />
         慢慢读，找到属于你的那一颗。
@@ -75,11 +78,17 @@ const structuredData = [
   <VarietyPicker varieties={liveForPicker} />
 
   {/* === 品种网格 === */}
-  <section class="varieties">
+  <section class="varieties" id="varieties">
     <div class="varieties-head">
       <h2>品种索引</h2>
       <button class="compare-btn" id="compare-btn" type="button">品种对比</button>
     </div>
+    <p class="index-intro">认识 {liveVarieties.length} 种酿酒葡萄，了解风味、产区、价格与配餐。</p>
+    <nav class="section-nav" aria-label="按葡萄类型浏览">
+      <a href="/grapes/red">红葡萄品种</a>
+      <a href="/grapes/white">白葡萄品种</a>
+      <a href="/compare">葡萄品种对比</a>
+    </nav>
     <div class="grid">
       {varieties.map((v) => {
         const d = v.data;
@@ -102,7 +111,7 @@ const structuredData = [
               </div>
             </div>
             <div>
-              <div class="card-name-en" lang="en" set:html={d.name_en.replace(/ /g, '<br>')} />
+              <div class="card-name-en" lang="en" set:html={d.name_en.replace(/ /g, ' <br>')} />
               <div class="card-name-cn">{d.name_cn}</div>
               <div class="card-tagline">{d.card_tagline}</div>
               <div class="card-foot">
