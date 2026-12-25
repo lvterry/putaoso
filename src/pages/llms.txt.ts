@@ -7,6 +7,8 @@ The site helps readers compare grape varieties, understand flavor profiles, lear
 ## Core Pages
 
 - [Homepage](https://putaoso.com/): Editorial cover, interactive region map, variety picker, and full variety index.
+- [Red grape varieties](https://putaoso.com/grapes/red): Compare origins, flavors, acidity, tannin, and body.
+- [White grape varieties](https://putaoso.com/grapes/white): Compare origins, flavors, acidity, sweetness, and body.
 - [Variety comparison](https://putaoso.com/compare): Client-side comparison table for selected live grape varieties.
 - [Variety API](https://putaoso.com/api/varieties.json): Machine-readable JSON for live variety data.
 

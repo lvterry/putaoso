@@ -2,24 +2,22 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 const siteOrigin = Astro.site?.origin ?? 'https://putaoso.com';
+const pageUrl = `${siteOrigin}/404`;
 const structuredData = {
   '@context': 'https://schema.org',
   '@type': 'WebPage',
+  '@id': `${pageUrl}#webpage`,
   name: '页面没有找到',
   description: '这个葡萄品种页面暂时不存在，回到首页继续浏览葡萄搜。',
-  url: `${siteOrigin}/404`,
+  url: pageUrl,
   inLanguage: 'zh-CN',
-  isPartOf: {
-    '@type': 'WebSite',
-    name: 'Putaoso',
-    url: siteOrigin,
-  },
+  isPartOf: { '@id': `${siteOrigin}/#website` },
 };
 ---
 
 <BaseLayout
   title="页面没有找到 · 葡萄搜"
-  description="这个葡萄品种页面暂时不存在，回到首页继续浏览葡萄搜。"
+  description={structuredData.description}
   structuredData={structuredData}
   robots="noindex, follow"
 >

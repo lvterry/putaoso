@@ -72,12 +72,17 @@ const structuredData = [
     <div class="cards category-cards">
       {varieties.map(({ slug, data }) => (
         <article class="card">
-          <h2 class="card-title"><a href={`/${slug}`}>{data.name_cn} <span lang="en">{data.name_en}</span></a></h2>
+          <h2 class="card-title"><a href={`/${slug}`}><span class="cn">{data.name_cn}</span> <span lang="en">{data.name_en}</span></a></h2>
           <p class="card-body">{data.card_tagline}</p>
           <p class="card-body">{data.flavors_professional}</p>
           <dl class="category-facts">
             <dt>原产地</dt><dd>{data.origin}</dd>
-            <dt>口感</dt><dd>{data.palate.acidity_label} · {type === 'red' ? data.palate.tannin_label : data.palate.sweetness_label} · {data.palate.body_label}</dd>
+            <dt>口感</dt>
+            <dd class="category-palate">
+              <span>酸度 {data.palate.acidity_label}</span>
+              <span>{type === 'red' ? `单宁 ${data.palate.tannin_label}` : `甜度 ${data.palate.sweetness_label}`}</span>
+              <span>酒体 {data.palate.body_label}</span>
+            </dd>
           </dl>
         </article>
       ))}
@@ -91,7 +96,10 @@ const structuredData = [
   .category-cards .card { grid-template-columns: 1fr; gap: 12px; }
   .category-cards h2 { margin: 0; padding: 0; border: 0; letter-spacing: normal; }
   .category-cards h2::before, .category-cards h2::after { display: none; }
+  .category-cards .cn { display: inline; font-size: inherit; color: inherit; letter-spacing: inherit; margin: 0; }
   .category-cards a { color: inherit; text-underline-offset: 5px; }
   .category-facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; font-size: 14px; }
   .category-facts dt { color: var(--ink-faded); }
+  .category-palate { display: flex; flex-wrap: wrap; column-gap: 1em; }
+  .category-palate span { white-space: nowrap; }
 </style>

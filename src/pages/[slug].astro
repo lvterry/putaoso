@@ -27,11 +27,16 @@ const pageUrl = `${siteOrigin}/${entry.slug}`;
 const description = varietyDescription(data);
 const category = data.type === 'rose' ? undefined : grapeCategories[data.type];
 const socialImage = `/og/${entry.slug}.png`;
-const sections = [
-  ['identity', '品种介绍'], ['flavors', '风味与口感'], ['price', '参考价格'],
-  ['pairings', '餐酒搭配'], ['regions', '代表产区'], ['bottles', '代表酒款'],
-  ['similar', '相似品种'], ['history', '品种历史'],
-];
+const sections = {
+  identity: '它是谁',
+  flavors: '喝起来什么样',
+  price: '多少钱能喝到合格表现',
+  pairings: '配什么吃',
+  regions: '三个代表产区',
+  bottles: '三款值得一试',
+  similar: `喜欢${data.name_cn}，还可以试试`,
+  history: '关于这个品种',
+};
 
 const typeLabel = data.type === 'red' ? 'Red' : data.type === 'white' ? 'White' : 'Rosé';
 const numberStr = String(data.number).padStart(3, '0');
@@ -84,6 +89,9 @@ function md(s: string) {
   return s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
 }
 
+// Keep usage notes on the page, but publish only names in JSON-LD.
+const aliases = (data.aliases ?? []).map((alias) => alias.replace(/（[^）]*）$/, '').trim()).filter(Boolean);
+
 const structuredData = [
   {
     '@context': 'https://schema.org',
@@ -106,7 +114,7 @@ const structuredData = [
     about: {
       '@type': 'Thing',
       name: data.name_en,
-      alternateName: [data.name_cn, ...(data.aliases ?? [])],
+      alternateName: [data.name_cn, ...aliases],
       description: data.card_tagline,
     },
     articleSection: ['葡萄品种', category?.name ?? '桃红'],
@@ -186,12 +194,12 @@ const structuredData = [
   <Scene slug={entry.slug} scene={data.hero_scene} caption={`${data.name_cn} ${data.name_en} — ${data.hero_scene_caption}`} />
 
   <nav class="section-nav" aria-label="本页目录">
-    {sections.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}
+    {Object.entries(sections).map(([id, label]) => <a href={`#${id}`}>{label}</a>)}
   </nav>
 
   {/* === 身份 === */}
   <section id="identity">
-    <h2>它是谁</h2>
+    <h2>{sections.identity}</h2>
     <dl class="facts">
       <dt>类型</dt>
       <dd>{typeLabel === 'Red' ? '红葡萄' : typeLabel === 'White' ? '白葡萄' : '桃红'}</dd>
@@ -220,7 +228,7 @@ const structuredData = [
 
   {/* === 喝起来什么样 === */}
   <section id="flavors">
-    <h2>喝起来什么样</h2>
+    <h2>{sections.flavors}</h2>
 
     <div class="flavor-pro">
       {data.flavors_professional}
@@ -238,7 +246,7 @@ const structuredData = [
 
   {/* === 价格 === */}
   <section id="price">
-    <h2>多少钱能喝到合格表现</h2>
+    <h2>{sections.price}</h2>
 
     <div class="price-block">
       <div class="price-amount">
@@ -254,7 +262,7 @@ const structuredData = [
 
   {/* === 配餐 === */}
   <section id="pairings">
-    <h2>配什么吃</h2>
+    <h2>{sections.pairings}</h2>
 
     <p class="pairing-intro" set:html={md(data.pairing_intro)} />
 
@@ -267,7 +275,7 @@ const structuredData = [
 
   {/* === 产区 === */}
   <section id="regions">
-    <h2>三个代表产区</h2>
+    <h2>{sections.regions}</h2>
 
     <div class="cards">
       {data.regions.map((r) => (
@@ -287,7 +295,7 @@ const structuredData = [
 
   {/* === 酒款 === */}
   <section id="bottles">
-    <h2>三款值得一试</h2>
+    <h2>{sections.bottles}</h2>
 
     <div class="cards">
       {data.bottles.map((b) => (
@@ -309,7 +317,7 @@ const structuredData = [
 
   {/* === 类似品种 === */}
   <section id="similar">
-    <h2>喜欢{data.name_cn}，还可以试试</h2>
+    <h2>{sections.similar}</h2>
 
     <div class="similar">
       {data.similar.map((s) => (
@@ -333,7 +341,7 @@ const structuredData = [
 
   {/* === 关于这个品种 === */}
   <section id="history">
-    <h2>关于这个品种</h2>
+    <h2>{sections.history}</h2>
 
     <div class="prose">
       {data.history.map((p) => (

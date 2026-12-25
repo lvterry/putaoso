@@ -23,6 +23,10 @@ putaoso/
 │   │   └── BaseLayout.astro           # 公共布局
 │   ├── pages/
 │   │   ├── index.astro                # 首页
+│   │   ├── grapes/[type].astro        # 红、白葡萄分类页
+│   │   ├── compare.astro              # 品种对比
+│   │   ├── llms.txt.ts                # 站点和分类页索引
+│   │   ├── og/[slug].png.ts           # 构建时生成品种分享图
 │   │   └── [slug].astro               # 品种页（动态路由）
 │   └── styles/
 │       └── global.css
@@ -39,6 +43,7 @@ npm run dev          # 本地开发服务器 → http://localhost:4321
 npm run build        # 构建到 ./dist
 npm run preview      # 预览构建产物
 npm run check:seo    # 构建并检查所有页面的 SEO、站内链接和分享图
+npm run check:routes # 检查生产站重定向和 404 状态
 ```
 
 ## 写一个新品种
@@ -58,11 +63,13 @@ npm run check:seo    # 构建并检查所有页面的 SEO、站内链接和分�
 
 ## 部署
 
-构建产物在 `./dist`，是纯静态 HTML/CSS。可以直接部署到 Cloudflare Pages、Vercel、Netlify、GitHub Pages、或任何静态主机。
+生产站由 Cloudflare Workers 托管 `./dist` 中的静态文件。`wrangler.jsonc` 通过 `drop-trailing-slash` 将带 `.html` 后缀或末尾斜杠的页面地址重定向到规范地址，通过 `404-page` 为未知路径返回 HTTP 404。
+
+Astro 预览不模拟 Cloudflare 的重定向。构建后可用 `npx wrangler dev --local` 启动本地服务，在另一终端运行 `npm run check:routes -- http://127.0.0.1:8787`。部署后运行 `npm run check:routes`，确认生产站的 `/riesling.html` 和 `/riesling/` 都以 307 跳转到 `/riesling`，目标页返回 200，未知路径返回 404。
 
 ## SEO
 
-生产域名由 `astro.config.mjs` 的 `site` 配置指定。公开 HTML 地址统一使用无 `.html` 后缀、无末尾斜杠的形式（首页为 `/`），canonical、结构化数据和站内链接使用同一形式。Cloudflare Workers 的静态资源路由已配置对应的地址处理方式和真实 404 页面；更换托管平台时也需要保留这套规则。
+生产域名由 `astro.config.mjs` 的 `site` 配置指定。canonical、结构化数据和站内链接统一使用无 `.html` 后缀、无末尾斜杠的页面地址（首页为 `/`）。
 
 首页与红、白葡萄分类页的索引直接取自已上线的品种。品种页的标题、摘要、面包屑、Article / WebPage 数据和发布日期同样由内容生成，不需要手工维护。不要为 SEO 编造作者、发布日期或更新时间。
 

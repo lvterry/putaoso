@@ -9,6 +9,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check:seo": "npm run build && node scripts/check-seo.mjs",
+    "check:routes": "node scripts/check-routes.mjs",
     "astro": "astro",
     "ios:data": "node scripts/export-ios-data.mjs",
     "ios:resources": "node scripts/export-ios-data.mjs && node scripts/export-ios-illustrations.mjs",

@@ -1,6 +1,6 @@
 # SEO improvements
 
-Implemented for the static Astro website. Content remains the source of truth; no changes to the shared content schema or mobile exports.
+Implemented for the static Astro website. The shared schema is unchanged. The Riesling alias correction also applies to the iOS and Mini Program data.
 
 ## Completed
 
@@ -17,7 +17,7 @@ Implemented for the static Astro website. Content remains the source of truth; n
 ## After deployment
 
 - Check `/`, `/riesling`, `/grapes/red`, `/grapes/white` and `/compare` on desktop and mobile.
-- Confirm `.html` and trailing-slash variants redirect to the extensionless canonical URLs, and an unknown URL returns HTTP 404.
+- Run `npm run check:routes` against production to confirm both Riesling URL variants redirect with HTTP 307 and an unknown URL returns HTTP 404.
 - Check `robots.txt`, `sitemap-index.xml` and a variety PNG preview over HTTPS.
 - Submit `https://putaoso.com/sitemap-index.xml` in Google Search Console and inspect a representative variety and category URL.
 - Run Google Rich Results Test on a variety page and verify social previews in the target sharing platforms.

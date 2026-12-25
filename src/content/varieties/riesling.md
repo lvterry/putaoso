@@ -5,8 +5,6 @@ publishedAt: 2026-05-11
 
 name_en: Riesling
 name_cn: 雷司令
-aliases:
-  - 不常用别名，全世界都叫 Riesling
 
 type: white
 origin: 德国莱茵河谷

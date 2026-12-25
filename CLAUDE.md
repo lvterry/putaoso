@@ -8,9 +8,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 npm run dev       # start dev server (http://localhost:4321)
 npm run build     # production build → dist/
 npm run preview   # serve the production build locally
+npm run check:seo # build and verify metadata, JSON-LD, sitemap, links, category cards, llms.txt and OG images
+npm run check:routes # verify production redirects and 404s
 ```
-
-There are no tests or a linter configured.
 
 ## Architecture
 
@@ -21,6 +21,12 @@ There are no tests or a linter configured.
 | Route | File | Notes |
 |---|---|---|
 | `/` | `src/pages/index.astro` | Grid of all variety cards |
+| `/grapes/red`, `/grapes/white` | `src/pages/grapes/[type].astro` | Category guides for live varieties |
+| `/compare` | `src/pages/compare.astro` | Comparison tool with selection in the URL fragment |
+| `/api/varieties.json` | `src/pages/api/varieties.json.ts` | Live variety data for comparison |
+| `/og/:slug.png` | `src/pages/og/[slug].png.ts` | Sharp generates 1200×630 OG images at build time from variety SVGs, falling back to `public/og-image.png` |
+| `/llms.txt` | `src/pages/llms.txt.ts` | Discovery links including both category pages |
+| Unknown paths | `src/pages/404.astro` | Workers serves the generated 404 page with HTTP 404 |
 | `/:slug` | `src/pages/[slug].astro` | Detail page, only generated for `status: live` entries |
 
 ### Content layer
@@ -50,11 +56,11 @@ Varieties live in `src/content/varieties/*.md` as frontmatter-only markdown file
 
 ### Styles
 
-All CSS is in `src/styles/global.css` (one file, no CSS modules or utility framework). Components do not have scoped styles.
+Shared styles live in `src/styles/global.css`. The category page uses scoped styles in `src/pages/grapes/[type].astro`. The variety picker uses `<style is:global>` in `src/components/VarietyPicker.astro`.
 
 ### Deployment
 
-The site deploys to Cloudflare Pages via GitHub auto-deploy. `wrangler.jsonc` at the project root configures the static asset deployment — it points wrangler at the `dist/` output directory. No SSR adapter is used; the site is fully static.
+Cloudflare Workers static assets serve `dist/` using `wrangler.jsonc` (`drop-trailing-slash`, `404-page`). Astro preview does not emulate these redirects. After deployment, run `npm run check:routes` to verify both `/riesling.html` and `/riesling/` redirect with 307 to `/riesling` and unknown paths return 404.
 
 ### Cache gotcha
 

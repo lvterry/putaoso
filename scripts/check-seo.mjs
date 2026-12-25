@@ -34,6 +34,14 @@ for (const input of ['/riesling', '/riesling.html', '/riesling/', '/riesling.htm
 assert.equal(canonicalUrl('/index.html?utm_source=test', origin), `${origin}/`);
 assert.equal(canonicalUrl('/grapes/red.html', origin), `${origin}/grapes/red`);
 
+const sample = { name_cn: '测试', name_en: 'Test', origin: '产区', card_tagline: '', flavors_professional: '果香。花香；坚果。' };
+const short = varietyDescription(sample);
+assert(short.includes('典型风味：果香。花香；坚果。了解'));
+const atLimit = { ...sample, card_tagline: '酒'.repeat(160 - short.length) };
+assert.equal(varietyDescription(atLimit).length, 160);
+assert(varietyDescription(atLimit).endsWith('搭配。'));
+assert(varietyDescription({ ...atLimit, card_tagline: atLimit.card_tagline + '酒' }).endsWith('…'));
+
 const files = (await readdir(root, { recursive: true })).filter((file) => file.endsWith('.html'));
 const indexable = new Set();
 const titles = new Set();
@@ -83,6 +91,20 @@ for (const file of files) {
   assert(structured.length > 0, `${file}: missing JSON-LD`);
   for (const item of structured) assert.equal(item['@context'], 'https://schema.org');
   const breadcrumbs = structured.find((item) => item['@type'] === 'BreadcrumbList');
+  const page = structured.find((item) => ['WebPage', 'CollectionPage'].includes(item['@type']));
+  assert.equal(page?.['@id'], `${expected}#webpage`, file);
+  assert.equal(page.isPartOf['@id'], `${origin}/#website`, file);
+  assert.equal(page.description, description, file);
+  if (breadcrumbs) {
+    assert.equal(breadcrumbs['@id'], `${expected}#breadcrumb`, file);
+    assert.equal(page.breadcrumb['@id'], breadcrumbs['@id'], file);
+  }
+  if (file === 'compare.html') {
+    const app = structured.find((item) => item['@type'] === 'WebApplication');
+    assert.equal(page.mainEntity['@id'], app['@id']);
+    assert.equal(app.mainEntityOfPage['@id'], page['@id']);
+    assert.equal(app.description, text(elements('p').find((node) => attrs(node).class === 'compare-intro')));
+  }
   breadcrumbs?.itemListElement.forEach((item, i) => {
     assert.equal(item.position, i + 1, `${file}: breadcrumb order`);
     localTarget(item.item, file);
@@ -94,6 +116,17 @@ for (const file of files) {
     assert.equal(article.description, description);
     assert.equal(article.image, value('og:image'));
     assert.equal(article.mainEntityOfPage['@id'], `${expected}#webpage`);
+    const names = article.about.alternateName;
+    assert(names.every((name) => name && !/[（）]/.test(name)), `${file}: alias notes in JSON-LD`);
+    if (file === 'riesling.html') assert.deepEqual(names, ['雷司令']);
+    if (file === 'cabernet-sauvignon.html') assert(names.includes('解百纳'));
+
+    const contents = elements('nav').find((node) => attrs(node)['aria-label'] === '本页目录');
+    const links = nodes(contents).filter((node) => node.tagName === 'a');
+    const sections = elements('section').filter((node) => attrs(node).id);
+    assert.deepEqual(links.map((link) => [attrs(link).href, text(link)]), sections.map((section) => [
+      `#${attrs(section).id}`, text(section.childNodes.find((node) => node.tagName === 'h2')),
+    ]), `${file}: contents must match headings`);
     if (article.datePublished) {
       assert(Number.isFinite(Date.parse(article.datePublished)));
       assert.equal(value('article:published_time'), article.datePublished);
@@ -123,14 +156,33 @@ assert.deepEqual(new Set(sitemapUrls), indexable, 'Sitemap must exactly match in
 assert((await read('robots.txt')).includes(`Sitemap: ${origin}/sitemap-index.xml`));
 
 const live = JSON.parse(await read('api/varieties.json'));
+const llms = await read('llms.txt');
 assert(pages.get(`${origin}/`).structured.some((item) => item['@type'] === 'WebSite'), 'Homepage must identify the website');
 const collection = (url) => pages.get(url).structured.find((item) => item['@type'] === 'CollectionPage').mainEntity;
 assert.equal(collection(`${origin}/`).numberOfItems, live.length);
 for (const type of ['red', 'white']) {
-  const list = collection(`${origin}/grapes/${type}`);
+  const url = `${origin}/grapes/${type}`;
+  assert(llms.includes(`](${url})`), `llms.txt: missing ${url}`);
+  const list = collection(url);
   const varieties = live.filter((v) => v.type === type);
   assert.equal(list.numberOfItems, varieties.length);
   assert.deepEqual(new Set(list.itemListElement.map((item) => item.url)), new Set(varieties.map((v) => `${origin}/${v.slug}`)));
+  const cards = pages.get(url).all.filter((node) => node.tagName === 'article');
+  assert.equal(cards.length, varieties.length, url);
+  for (const card of cards) {
+    const content = nodes(card);
+    const href = attrs(content.find((node) => node.tagName === 'a')).href;
+    const variety = varieties.find((v) => href === `/${v.slug}`);
+    assert(variety, `${url}: unexpected card ${href}`);
+    const { palate } = variety;
+    const metrics = content.find((node) => attrs(node).class === 'category-palate');
+    assert(metrics && !text(metrics).includes('undefined'), `${url}: missing palate values for ${href}`);
+    assert.deepEqual(metrics.childNodes.filter((node) => node.tagName === 'span').map(text), [
+      `酸度 ${palate.acidity_label}`,
+      type === 'red' ? `单宁 ${palate.tannin_label}` : `甜度 ${palate.sweetness_label}`,
+      `酒体 ${palate.body_label}`,
+    ], `${url}: palate labels for ${href}`);
+  }
 }
 for (const variety of live) {
   const page = pages.get(`${origin}/${variety.slug}`);

@@ -17,8 +17,7 @@ export function plainText(value: string): string {
 }
 
 export function varietyDescription(data: CollectionEntry<'varieties'>['data']): string {
-  const flavors = plainText(data.flavors_professional).split(/[。；]/)[0];
-  const summary = `${data.name_cn}（${data.name_en}）：${data.card_tagline}。原产地：${data.origin}。典型风味：${flavors}。了解口感、代表产区、参考价格与餐酒搭配。`;
+  const summary = `${data.name_cn}（${data.name_en}）：${data.card_tagline}。原产地：${data.origin}。典型风味：${data.flavors_professional}。了解口感、代表产区、参考价格与餐酒搭配。`;
   const text = plainText(summary).replace(/。+/g, '。');
   return text.length > 160 ? `${text.slice(0, 159).replace(/[，、；：\s]+$/, '')}…` : text;
 }
