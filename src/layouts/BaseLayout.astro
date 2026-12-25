@@ -6,7 +6,6 @@ interface Props {
   title: string;
   description?: string;
   containerWidth?: 'narrow' | 'wide';
-  navMeta?: string;
   wideFooter?: boolean;
   hideHeader?: boolean;
   structuredData?: Record<string, unknown> | Record<string, unknown>[];
@@ -22,7 +21,6 @@ const {
   title,
   description = '一本随手翻的葡萄品种图鉴',
   containerWidth = 'narrow',
-  navMeta = '',
   wideFooter = false,
   hideHeader = false,
   structuredData = [],
@@ -112,7 +110,6 @@ const structuredDataJson = JSON.stringify([
           <span class="logo-wordmark"><span lang="en">Putaoso</span><span>葡萄搜</span></span>
         </a>
         <slot name="nav-middle" />
-        {navMeta && <div class="nav-meta">{navMeta}</div>}
       </nav>
     )}
 

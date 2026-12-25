@@ -92,7 +92,6 @@ const structuredData = [
     <div class="grid">
       {varieties.map((v) => {
         const d = v.data;
-        const numStr = String(d.number).padStart(3, '0');
         const isLive = d.status === 'live';
         const typeColor = d.type === 'red' ? 'red' : d.type === 'white' ? 'white' : 'rose';
         const typeLabel = d.type === 'red' ? '红葡萄' : d.type === 'white' ? '白葡萄' : '桃红';
@@ -102,24 +101,21 @@ const structuredData = [
           <>
             {!isLive && <span class="stamp">即将推出</span>}
             <div>
-              <div class="card-num">N° {numStr}</div>
               <div class="card-type-block">
                 <svg class={`card-drop ${typeColor}`} width="10" height="14" viewBox="0 0 12 18" aria-hidden="true">
                   <path d="M6 1 C3 5 0 8.5 0 12 C0 15.3 2.7 18 6 18 C9.3 18 12 15.3 12 12 C12 8.5 9 5 6 1Z" />
                 </svg>
                 <span class="card-type-label">{typeLabel}</span>
               </div>
-            </div>
-            <div>
               <div class="card-name-en" lang="en" set:html={d.name_en.replace(/ /g, ' <br>')} />
               <div class="card-name-cn">{d.name_cn}</div>
               <div class="card-tagline">{d.card_tagline}</div>
-              <div class="card-foot">
-                <span class="card-foot-label">{isLive ? '产地' : '状态'}</span>
-                <span class="card-foot-value">
-                  {isLive ? d.card_origin_short : statusLabel}
-                </span>
-              </div>
+            </div>
+            <div class="card-foot">
+              <span class="card-foot-label">{isLive ? '产地' : '状态'}</span>
+              <span class="card-foot-value">
+                {isLive ? d.card_origin_short : statusLabel}
+              </span>
             </div>
           </>
         );

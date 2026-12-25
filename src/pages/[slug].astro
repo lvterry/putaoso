@@ -39,7 +39,6 @@ const sections = {
 };
 
 const typeLabel = data.type === 'red' ? 'Red' : data.type === 'white' ? 'White' : 'Rosé';
-const numberStr = String(data.number).padStart(3, '0');
 
 const regionBadgeLabels: Record<string, string> = {
   'The Heartland': '核心产区',
@@ -166,7 +165,6 @@ const structuredData = [
   ogImage={socialImage}
   ogImageAlt={`${data.name_cn} ${data.name_en} — ${data.hero_scene_caption}`}
   publishedAt={data.publishedAt}
-  navMeta={`N° ${numberStr}`}
   grapeType={data.type}
   structuredData={structuredData}
 >
